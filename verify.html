@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>E-Mail bestätigt – Klassenchat 10.2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+    .glass { background: rgba(17, 24, 39, .82); border: 1px solid rgba(148,163,184,.18); box-shadow: 0 24px 80px rgba(0,0,0,.4); backdrop-filter: blur(18px); }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-white flex items-center justify-center p-5">
+  <main class="glass w-full max-w-md rounded-3xl p-8 text-center">
+    <div id="status-icon" class="mx-auto mb-6 grid h-20 w-20 place-items-center rounded-full bg-emerald-500/15 text-emerald-400 text-4xl">✓</div>
+    <p class="mb-2 text-sm font-semibold uppercase tracking-[.2em] text-indigo-300">Klassenchat 10.2</p>
+    <h1 id="headline" class="mb-3 text-2xl font-extrabold">E-Mail wird überprüft...</h1>
+    <p id="message" class="mb-7 text-slate-300 leading-relaxed">Einen kleinen Moment bitte.</p>
+    <p id="email" class="mb-7 break-all text-sm text-slate-400"></p>
+    <a id="continue" href="/" class="inline-flex w-full items-center justify-center rounded-xl bg-indigo-500 px-5 py-3 font-bold text-white transition hover:bg-indigo-400">Zum Klassenchat</a>
+    <p class="mt-5 text-xs text-slate-500">Du kannst dieses Fenster jetzt schließen oder zum Klassenchat zurückkehren.</p>
+  </main>
+<script>
+  const SUPABASE_URL = 'https://snffungxxjanpsteertk.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_wGZFDZRFtXawuEJA3JNlJQ_K3Gq3G6V';
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  async function showResult() {
+    const headline = document.getElementById('headline');
+    const message = document.getElementById('message');
+    const emailLine = document.getElementById('email');
+    const icon = document.getElementById('status-icon');
+    const continueLink = document.getElementById('continue');
+    continueLink.href = new URL('/', window.location.href).href;
+
+    try {
+      // Supabase verarbeitet den Bestätigungs-Code bzw. Token aus der URL.
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (error) throw error;
+      if (user && user.email_confirmed_at) {
+        headline.textContent = 'E-Mail erfolgreich bestätigt!';
+        message.textContent = 'Deine E-Mail-Adresse ist bestätigt. Du kannst jetzt zum Klassenchat zurückkehren und dich anmelden.';
+        emailLine.textContent = user.email || '';
+        icon.textContent = '✓';
+      } else {
+        headline.textContent = 'Bestätigung nicht erkannt';
+        message.textContent = 'Es konnte keine bestätigte Anmeldung erkannt werden. Der Link ist möglicherweise abgelaufen oder wurde bereits verwendet. Öffne den Bestätigungslink aus deiner E-Mail erneut oder fordere eine neue Bestätigungs-E-Mail an.';
+        icon.textContent = '!';
+        icon.className = 'mx-auto mb-6 grid h-20 w-20 place-items-center rounded-full bg-amber-500/15 text-amber-400 text-4xl';
+      }
+    } catch (err) {
+      headline.textContent = 'Bestätigung fehlgeschlagen';
+      message.textContent = 'Der Bestätigungslink konnte nicht überprüft werden. Bitte fordere in der App eine neue Bestätigungs-E-Mail an.';
+      icon.textContent = '!';
+      icon.className = 'mx-auto mb-6 grid h-20 w-20 place-items-center rounded-full bg-rose-500/15 text-rose-400 text-4xl';
+      console.error('E-Mail-Bestätigung:', err);
+    }
+  }
+  showResult();
+</script>
+</body>
+</html>
